@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12164f">
+<title>Liam's Star Race – Geometry Quiz</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,#2b2f8f 0%,#12164f 45%,#080a2a 100%) fixed;
+  color:#fff;overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+#app{position:relative;z-index:2;max-width:940px;margin:0 auto;padding:14px 14px 48px;min-height:100vh;min-height:100dvh}
+.bgstar{position:fixed;border-radius:50%;background:#fff;z-index:0;animation:tw 3s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
+
+button{font:inherit;cursor:pointer}
+.btn{font-weight:800;border:0;border-radius:18px;padding:14px 22px;font-size:20px;color:#fff;
+  background:linear-gradient(#ff6b81,#e63946);box-shadow:0 6px 0 #9d1d2b;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9d1d2b}
+.btn.blue{background:linear-gradient(#5bd2f5,#2a9df4);box-shadow:0 6px 0 #1b6aa8}
+.btn.blue:active{box-shadow:0 2px 0 #1b6aa8}
+.btn.green{background:linear-gradient(#3ee6b4,#06b98a);box-shadow:0 6px 0 #047a5c}
+.btn.green:active{box-shadow:0 2px 0 #047a5c}
+.btn.gold{background:linear-gradient(#ffe066,#ffb703);color:#4a3200;box-shadow:0 6px 0 #b27a00}
+.btn.gold:active{box-shadow:0 2px 0 #b27a00}
+.btn:disabled{opacity:.45;pointer-events:none;filter:grayscale(.5)}
+.icon{border:0;background:#ffffff22;color:#fff;border-radius:14px;font-size:22px;padding:8px 14px}
+.link{background:none;border:0;color:#9aa6ff;text-decoration:underline;font-size:14px}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.topbar .name{font-weight:900;font-size:20px;letter-spacing:.3px}
+.topbar .score{background:#ffffff22;border-radius:14px;padding:8px 14px;font-weight:900;font-size:20px;min-width:80px;text-align:center}
+
+/* home */
+.hero{text-align:center;padding:6px 0 10px}
+.hero h1{margin:4px 0 0;font-size:clamp(30px,6vw,48px);line-height:1.05;text-shadow:0 4px 0 #0006}
+.hero h1 span{color:#ffd166}
+.hero p{margin:6px 0 10px;color:#c9d0ff;font-size:18px}
+.carbig{width:min(260px,60vw);margin:0 auto;animation:hover 2.6s ease-in-out infinite}
+.carbig svg{width:100%;height:auto;display:block}
+@keyframes hover{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+.total{display:inline-block;background:#ffffff22;border-radius:999px;padding:8px 20px;font-size:22px;font-weight:900}
+.homebtns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:16px 0 8px}
+.sec{margin:22px 0 10px;font-size:22px}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mission{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:22px;padding:14px 16px;color:#fff;
+  background:linear-gradient(135deg,#3a3fb8,#2a2d86);box-shadow:0 6px 0 #14185a;transition:transform .08s}
+.mission:active{transform:translateY(4px);box-shadow:0 2px 0 #14185a}
+.mission .em{font-size:38px;width:54px;height:54px;display:grid;place-items:center;background:#ffffff22;border-radius:16px;flex:none}
+.mission b{display:block;font-size:19px}
+.mission small{color:#c9d0ff;font-size:15px}
+.mission.done{background:linear-gradient(135deg,#119a78,#0b6b55);box-shadow:0 6px 0 #064535}
+.rules{margin-top:22px;background:#ffffff14;border-radius:20px;padding:14px 18px;font-size:17px;line-height:1.55}
+.small{text-align:center;margin-top:18px}
+
+/* quiz */
+.track{position:relative;height:66px;margin:4px 0 12px}
+.track .road{position:absolute;left:0;right:0;bottom:8px;height:10px;border-radius:6px;
+  background:repeating-linear-gradient(90deg,#fff 0 16px,transparent 16px 32px),#3b3f7a}
+.track .car{position:absolute;bottom:12px;width:84px;transition:left .9s cubic-bezier(.3,1.3,.5,1);left:0}
+.track .car svg{width:100%;display:block}
+.track .car.zoom{animation:wig .6s}
+@keyframes wig{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg) translateY(-6px)}60%{transform:rotate(3deg)}}
+.track .flag{position:absolute;right:0;bottom:12px;font-size:34px}
+.card{background:#fff;color:#14213d;border-radius:28px;padding:18px;box-shadow:0 8px 0 #0006}
+.meta{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;color:#5560a8}
+.worth{background:#fff4c2;color:#7a5200;border-radius:999px;padding:4px 14px;font-size:18px}
+.q{margin:10px 0 6px;font-size:clamp(22px,4.4vw,30px);line-height:1.25}
+.fig{display:flex;justify-content:center;margin:4px 0 10px}
+.fig svg{width:min(300px,70vw);height:auto;background:#f1f4ff;border-radius:22px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.long{grid-template-columns:1fr}
+.opt{background:#fff;border:4px solid #c9d2ff;border-radius:20px;min-height:74px;font-weight:800;font-size:clamp(19px,3.6vw,24px);
+  color:#14213d;box-shadow:0 5px 0 #a3b0ff;padding:10px;transition:transform .08s}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 #a3b0ff}
+.opt.svgopt{padding:4px}
+.opt.svgopt svg{width:100%;height:auto;max-height:170px;display:block;border-radius:14px;background:#f1f4ff}
+.opt.wrong{background:#ffe3e7;border-color:#ef476f;box-shadow:none;opacity:.5;animation:shake .45s}
+.opt.right{background:#d6ffe9;border-color:#06d6a0;box-shadow:0 5px 0 #06a77d;animation:pop .6s}
+.opt.reveal{background:#fff8d6;border-color:#ffb703;box-shadow:0 5px 0 #d99400;animation:pulse 1s infinite}
+.opt.locked{opacity:.4;pointer-events:none}
+.opt:disabled{pointer-events:none}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.msg{min-height:30px;margin:12px 4px 0;font-size:20px;font-weight:800;text-align:center}
+.msg.good{color:#079669}.msg.bad{color:#d6304d}.msg.info{color:#5560a8}
+.hintbox{display:none;margin:10px 0 0;background:#fff4c2;border:3px dashed #ffb703;border-radius:18px;padding:12px 16px;font-size:20px;line-height:1.4}
+.hintbox.show{display:block;animation:pop .5s}
+.actions{display:flex;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.actions .btn{display:none}
+.actions .btn.show{display:inline-block;animation:pop .5s}
+.pulsebtn{animation:pulse 1s infinite}
+
+/* results */
+.results{text-align:center;padding-top:10px}
+.results h1{font-size:clamp(28px,6vw,42px);margin:8px 0}
+.bigstars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.bigstars .off{filter:grayscale(1) brightness(.5)}
+.results .num{font-size:30px;font-weight:900;color:#ffd166}
+
+/* effects */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.conf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+.burst{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:84px;white-space:nowrap;animation:burst 1.5s ease-out forwards;
+  text-shadow:0 6px 20px #ffb703}
+@keyframes burst{0%{transform:translate(-50%,-30%) scale(.2);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15);opacity:1}
+  70%{transform:translate(-50%,-60%) scale(1);opacity:1}100%{transform:translate(-50%,-140%) scale(.8);opacity:0}}
+@media (max-width:520px){.opt{min-height:64px}.q{font-size:21px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fx"></div>
+<script>
+(function(){
+'use strict';
+const NAME='Liam';
+const app=document.getElementById('app'), fx=document.getElementById('fx');
+
+/* ---------- saved progress (stays on this device) ---------- */
+const KEY='liam-geometry-star-race-v1';
+let mem={stars:{},sound:true};
+try{const r=localStorage.getItem(KEY); if(r) mem=Object.assign(mem,JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem));}catch(e){}}
+
+/* ---------- little helpers ---------- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const stars=n=>'⭐'.repeat(n);
+
+/* ---------- SVG drawing kit ---------- */
+const INK='#14213d';
+const svg=(inner,defs)=>`<svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">${defs?'<defs>'+defs+'</defs>':''}${inner}</svg>`;
+const P=(pts,fill)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${fill}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+const D=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>`;
+const R=(x,y,w,h,f)=>P([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],f);
+const reg=(n,r,cx,cy,rot)=>{rot=(rot===undefined)?-90:rot;const o=[];for(let i=0;i<n;i++){const a=(rot+360*i/n)*Math.PI/180;o.push([+(cx+r*Math.cos(a)).toFixed(1),+(cy+r*Math.sin(a)).toFixed(1)]);}return o;};
+const starPts=(cx,cy,R1,R2)=>{const o=[];for(let i=0;i<10;i++){const a=(-90+36*i)*Math.PI/180,r=i%2?R2:R1;o.push([+(cx+r*Math.cos(a)).toFixed(1),+(cy+r*Math.sin(a)).toFixed(1)]);}return o;};
+
+const S={
+  /* flat shapes */
+  tri:()=>svg(P(reg(3,76,100,108),'#ffd166')),
+  rect:()=>svg(R(28,55,144,72,'#06d6a0')),
+  pent:()=>svg(P(reg(5,72,100,96),'#ef476f')),
+  hex:()=>svg(P(reg(6,72,100,90,0),'#4cc9f0')),
+  hept:()=>svg(P(reg(7,72,100,93),'#b388ff')),
+  oct:()=>svg(P(reg(8,72,100,90,-67.5),'#ff9f1c')),
+  circle:()=>svg('<circle cx="100" cy="90" r="64" fill="#4cc9f0" stroke="'+INK+'" stroke-width="3"/>'),
+  dome:()=>svg('<path d="M30 130 C30 28 170 28 170 130 Z" fill="#b388ff" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>'),
+  open:()=>svg('<polyline points="'+reg(6,70,100,90,0).slice(0,5).map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#ef476f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>'),
+  /* 3D figures */
+  cube:()=>svg(P([[40,75],[75,40],[155,40],[120,75]],'#bfe0ff')+P([[120,75],[155,40],[155,120],[120,155]],'#3d7bd9')+P([[40,75],[120,75],[120,155],[40,155]],'#5aa9ff')+D(75,120,40,155)+D(75,120,75,40)+D(75,120,155,120)),
+  box:()=>svg(P([[25,85],[65,50],[175,50],[135,85]],'#d5c4ff')+P([[135,85],[175,50],[175,120],[135,155]],'#7a55d6')+P([[25,85],[135,85],[135,155],[25,155]],'#a98bff')+D(65,120,25,155)+D(65,120,65,50)+D(65,120,175,120)),
+  triprism:()=>svg(P([[65,95],[125,65],[160,120],[100,150]],'#ff8fa3')+P([[30,150],[100,150],[65,95]],'#ef476f')+D(30,150,90,120)+D(90,120,125,65)+D(90,120,160,120)),
+  pyramid:()=>svg(P([[120,140],[160,115],[100,30]],'#e08e00')+P([[40,140],[120,140],[100,30]],'#ffc933')+D(40,140,80,115)+D(80,115,160,115)+D(80,115,100,30)),
+  tetra:()=>svg(P([[125,145],[160,115],[95,28]],'#1b9a8f')+P([[35,145],[125,145],[95,28]],'#2ec4b6')+D(35,145,160,115)),
+  cone:()=>svg('<path d="M42 135 L100 25 L158 135 A58 18 0 0 1 42 135 Z" fill="#ff9f1c" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/><path d="M100 25 L128 150 L158 135 Z" fill="#e07b00" opacity=".55"/><path d="M42 135 L100 25 L158 135 A58 18 0 0 1 42 135 Z" fill="none" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>'),
+  sphere:()=>svg('<circle cx="100" cy="90" r="64" fill="url(#sg)" stroke="'+INK+'" stroke-width="3"/><ellipse cx="100" cy="90" rx="64" ry="18" fill="none" stroke="'+INK+'" stroke-width="2" stroke-dasharray="6 5" opacity=".6"/>',
+    '<radialGradient id="sg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#d9fbff"/><stop offset=".5" stop-color="#3aa8f5"/><stop offset="1" stop-color="#1b4f9c"/></radialGradient>'),
+  /* nets */
+  netCube:()=>svg(R(60,30,40,40,'#5aa9ff')+R(20,70,40,40,'#5aa9ff')+R(60,70,40,40,'#5aa9ff')+R(100,70,40,40,'#5aa9ff')+R(140,70,40,40,'#5aa9ff')+R(60,110,40,40,'#5aa9ff')),
+  netBox:()=>svg(R(25,40,50,30,'#a98bff')+R(25,70,50,40,'#a98bff')+R(75,70,30,40,'#7a55d6')+R(105,70,50,40,'#a98bff')+R(155,70,30,40,'#7a55d6')+R(25,110,50,30,'#a98bff')),
+  netTriPrism:()=>svg(R(40,60,40,60,'#ffd166')+R(80,60,40,60,'#ffd166')+R(120,60,40,60,'#ffd166')+P([[80,60],[120,60],[100,25.4]],'#ef476f')+P([[80,120],[120,120],[100,154.6]],'#ef476f')),
+  netPyramid:()=>svg(R(75,65,50,50,'#ffd166')+P([[75,65],[125,65],[100,25]],'#ef476f')+P([[75,115],[125,115],[100,155]],'#ef476f')+P([[75,65],[75,115],[35,90]],'#ef476f')+P([[125,65],[125,115],[165,90]],'#ef476f')),
+  netTetra:()=>svg(P([[70,110],[130,110],[100,58]],'#ffd166')+P([[70,110],[130,110],[100,162]],'#2ec4b6')+P([[70,110],[100,58],[40,58]],'#2ec4b6')+P([[130,110],[100,58],[160,58]],'#2ec4b6'))
+};
+const O=(fn,label)=>({svg:S[fn](),label});
+
+/* ---------- the questions ---------- */
+const TOPICS=[
+  {id:1,em:'🔷',name:'Name That Shape'},
+  {id:2,em:'❓',name:'What Is a Polygon?'},
+  {id:3,em:'🧊',name:'3D Figures'},
+  {id:4,em:'📦',name:'Prisms'},
+  {id:5,em:'🔺',name:'Pyramids'},
+  {id:6,em:'✂️',name:'Nets'}
+];
+const Q=[];
+/* first option is ALWAYS the correct one – the app shuffles them */
+const add=(topic,q,fig,opts,hint)=>Q.push({id:'q'+(Q.length+1),topic,q,fig,opts,hint});
+
+// 1. name and identify 2D polygons
+add(1,'What is the name of this shape?',S.tri(),['Triangle','Rectangle','Pentagon','Hexagon'],'Count the sides. "Tri" means 3, so a tri-angle has 3 sides and 3 corners.');
+add(1,'What is the name of this shape?',S.rect(),['Rectangle','Triangle','Pentagon','Octagon'],'It has 4 straight sides and 4 square corners. The opposite sides are the same length.');
+add(1,'What is the name of this shape?',S.pent(),['Pentagon','Hexagon','Octagon','Triangle'],'Count the sides: there are 5. "Penta" means 5!');
+add(1,'What is the name of this shape?',S.hex(),['Hexagon','Pentagon','Heptagon','Octagon'],'Count the sides: there are 6. "Hex" means 6. A honeycomb is made of hexagons!');
+add(1,'What is the name of this shape?',S.hept(),['Heptagon','Hexagon','Octagon','Pentagon'],'Count carefully: there are 7 sides. "Hepta" means 7, one more than a hexagon.');
+add(1,'What is the name of this shape?',S.oct(),['Octagon','Heptagon','Hexagon','Pentagon'],'Count the sides: there are 8. "Oct" means 8, like an octopus with 8 arms. A stop sign is an octagon!');
+
+// 2. what is a polygon
+add(2,'A polygon is a closed figure with ___ or more straight sides.','',['3','2','1','4'],'The smallest polygon is a triangle. How many sides does a triangle have?');
+add(2,'Which shape is a polygon?','',[O('hex','hexagon'),O('circle','circle'),O('open','open shape'),O('dome','dome shape')],'A polygon is CLOSED and has only STRAIGHT sides. Look for the shape with no gaps and no curves.');
+add(2,'Which shape is NOT a polygon?','',[O('circle','circle'),O('tri','triangle'),O('rect','rectangle'),O('pent','pentagon')],'A polygon has straight sides. Which shape has no straight sides at all?');
+add(2,'Why is this shape NOT a polygon?',S.open(),['It is not closed. It has a gap.','It has too many sides.','It has only 3 sides.','It is too small.'],'Trace the lines with your finger. Do the ends meet? A polygon must be closed.');
+add(2,'Is this shape a polygon?',S.rect(),['Yes! It is closed and has 4 straight sides.','No! It has curved sides.','No! It has a gap.','No! It has less than 3 sides.'],'Check three things: Is it closed? Are the sides straight? Does it have 3 or more sides?');
+
+// 3. name and identify 3D figures
+add(3,'What is the name of this 3D figure?',S.cube(),['Cube','Cone','Sphere','Pyramid'],'All 6 faces are the same square, like a dice!');
+add(3,'What is the name of this 3D figure?',S.cone(),['Cone','Cube','Sphere','Prism'],'It has a round base and one pointy tip, like an ice cream cone.');
+add(3,'What is the name of this 3D figure?',S.sphere(),['Sphere','Cube','Cone','Pyramid'],'It is perfectly round, like a ball. It has no flat faces and no corners.');
+add(3,'What is the name of this 3D figure?',S.pyramid(),['Pyramid','Cube','Cone','Sphere'],'It has a flat base and triangle faces that meet at a point on top, like the pyramids in Egypt.');
+add(3,'What is the name of this 3D figure?',S.triprism(),['Prism','Cone','Sphere','Pyramid'],'It has 2 matching triangle ends (bases) joined by rectangle sides, like a tent.');
+
+// 4. prisms
+add(4,'A prism has ___ congruent bases.','',['2','1','3','4'],'Think of a cereal box: the top and the bottom match. "Congruent" means exactly the same shape and size.');
+add(4,'The side faces of a prism are ___.','',['Rectangles','Triangles','Circles','Hexagons'],'Look at the sides of a tent or a box. What shape do the sides have?');
+add(4,'What shape are the 2 matching bases of this prism?',S.triprism(),['Triangles','Rectangles','Circles','Squares'],'Find the two matching ends. The long sides are rectangles, but the BASES are the ends.');
+add(4,'Which one is a prism?','',[O('triprism','triangular prism'),O('pyramid','pyramid'),O('sphere','sphere'),O('cone','cone')],'A prism has 2 matching bases and rectangle sides. Which figure has two matching ends?');
+add(4,'Which one is NOT a prism?','',[O('pyramid','pyramid'),O('cube','cube'),O('box','rectangular prism'),O('triprism','triangular prism')],'A prism has 2 matching bases. Which figure has only ONE base and a pointy top?');
+
+// 5. pyramids
+add(5,'A pyramid is a 3D figure with a polygon base and ___ sides.','',['Triangular','Rectangular','Circular','Square'],'Look at the pyramids in Egypt. The sides are shaped like triangles that meet at the top.');
+add(5,'What shape is the base of this pyramid?',S.pyramid(),['Square','Triangle','Circle','Pentagon'],'Look at the bottom of the pyramid. It has 4 equal sides.');
+add(5,'What shape is the base of this pyramid?',S.tetra(),['Triangle','Square','Circle','Rectangle'],'This pyramid has all triangle faces, even on the bottom!');
+add(5,'Which one is a pyramid?','',[O('pyramid','pyramid'),O('cube','cube'),O('sphere','sphere'),O('box','rectangular prism')],'A pyramid has a pointy top where triangle faces meet.');
+add(5,'How is a pyramid different from a prism?','',['A pyramid has 1 base and triangle sides that meet at a point.','A pyramid has 2 bases.','A pyramid has no base.','A pyramid is round.'],'A prism has 2 matching bases. A pyramid has only 1 base and a pointy top.');
+
+// 6. nets
+add(6,'Which 3D figure does this net make?',S.netPyramid(),['Square pyramid','Cube','Triangular prism','Rectangular prism'],'Count the faces: 1 square and 4 triangles. Which figure has a square base and triangle sides?');
+add(6,'Which 3D figure does this net make?',S.netTriPrism(),['Triangular prism','Square pyramid','Cube','Triangular pyramid'],'There are 3 rectangles and 2 triangles. The 2 triangles are the matching bases!');
+add(6,'Which 3D figure does this net make?',S.netTetra(),['Triangular pyramid','Triangular prism','Square pyramid','Cube'],'Count: all 4 faces are triangles. Which pyramid has a triangle base?');
+add(6,'Which net folds up to make this pyramid?',S.pyramid(),[O('netPyramid','net 1'),O('netCube','net 2'),O('netTriPrism','net 3'),O('netBox','net 4')],'The pyramid has 1 square base and 4 triangle sides. Find the net with 1 square and 4 triangles.');
+add(6,'Which net folds up to make this prism?',S.triprism(),[O('netTriPrism','net 1'),O('netPyramid','net 2'),O('netTetra','net 3'),O('netCube','net 4')],'A triangular prism has 2 triangles (bases) and 3 rectangles.');
+
+/* ---------- the mascot: an original red race car ---------- */
+const star=(cx,cy,r,f)=>`<polygon points="${starPts(cx,cy,r,r*.45).map(p=>p.join(',')).join(' ')}" fill="${f}" stroke="#7a1020" stroke-width="1.2" stroke-linejoin="round"/>`;
+const CAR=`<svg viewBox="0 0 120 64" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="60" cy="58" rx="50" ry="4" fill="#0004"/>
+<path d="M7 42 Q7 29 22 27 L38 14 Q42 11 48 11 L78 11 Q84 11 88 15 L100 27 Q113 29 113 42 L113 48 L7 48 Z" fill="#e63946" stroke="#7a1020" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M42 16 L80 16 L92 28 L36 28 Z" fill="#bde6ff" stroke="#7a1020" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="53" cy="22.5" r="5" fill="#fff" stroke="#7a1020" stroke-width="1.2"/><circle cx="69" cy="22.5" r="5" fill="#fff" stroke="#7a1020" stroke-width="1.2"/>
+<circle cx="54" cy="23.5" r="2.2" fill="#14213d"/><circle cx="70" cy="23.5" r="2.2" fill="#14213d"/>
+<path d="M45 37 Q61 48 77 37" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+${star(98,39,7,'#ffd166')}
+<rect x="108" y="33" width="6" height="7" rx="2" fill="#ffe066" stroke="#7a1020" stroke-width="1.5"/>
+<circle cx="30" cy="48" r="10" fill="#1d1d2b"/><circle cx="30" cy="48" r="4.5" fill="#cfd4e6"/>
+<circle cx="90" cy="48" r="10" fill="#1d1d2b"/><circle cx="90" cy="48" r="4.5" fill="#cfd4e6"/>
+</svg>`;
+
+/* ---------- sounds (made with the browser, no files needed) ---------- */
+let actx=null;
+function ac(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}}
+function tone(f,t0,d,type,g){
+  if(!mem.sound)return; const c=ac(); if(!c)return;
+  try{
+    const o=c.createOscillator(),gn=c.createGain(),t=c.currentTime+t0;
+    o.type=type||'sine';o.frequency.value=f;
+    gn.gain.setValueAtTime(0.0001,t);gn.gain.linearRampToValueAtTime(g||.18,t+.02);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(gn);gn.connect(c.destination);o.start(t);o.stop(t+d+.05);
+  }catch(e){}
+}
+const sfx={
+  tap(){tone(660,0,.06,'triangle',.08);},
+  win3(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.25,'triangle',.2));tone(1319,.45,.4,'sine',.15);},
+  win1(){[523,659].forEach((f,i)=>tone(f,i*.12,.25,'triangle',.18));},
+  wrong(){tone(200,0,.25,'sawtooth',.1);tone(150,.14,.32,'sawtooth',.1);},
+  hint(){tone(440,0,.18,'sine',.16);tone(554,.14,.18,'sine',.16);tone(659,.28,.3,'sine',.16);},
+  reveal(){tone(392,0,.2,'triangle',.15);tone(330,.18,.35,'triangle',.15);},
+  fanfare(){[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.14,.3,'square',.1));tone(1047,1.2,.7,'triangle',.18);}
+};
+function vibrate(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+
+/* ---------- effects ---------- */
+function confetti(n){
+  const cols=['#ff5d73','#ffd166','#06d6a0','#4cc9f0','#b388ff','#ff9f1c'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');d.className='conf';
+    d.style.left=Math.random()*100+'vw';d.style.background=pick(cols);
+    d.style.animationDuration=(2+Math.random()*2)+'s';d.style.animationDelay=(Math.random()*.6)+'s';
+    d.style.transform='rotate('+Math.random()*360+'deg)';
+    fx.appendChild(d);setTimeout(()=>d.remove(),5000);
+  }
+}
+function burst(n){
+  if(!n)return;const d=document.createElement('div');d.className='burst';d.textContent=stars(n);
+  fx.appendChild(d);setTimeout(()=>d.remove(),1600);
+}
+function twinkles(){
+  document.querySelectorAll('.bgstar').forEach(e=>e.remove());
+  for(let i=0;i<55;i++){
+    const s=document.createElement('div');s.className='bgstar';const z=1+Math.random()*3;
+    s.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*100}vh;width:${z}px;height:${z}px;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    document.body.appendChild(s);
+  }
+}
+
+/* ---------- progress helpers ---------- */
+const topicQs=id=>Q.filter(q=>q.topic===id);
+const topicStars=id=>topicQs(id).reduce((a,q)=>a+(mem.stars[q.id]||0),0);
+const totalStars=()=>Q.reduce((a,q)=>a+(mem.stars[q.id]||0),0);
+const mistakeList=()=>Q.filter(q=>mem.stars[q.id]!==undefined&&mem.stars[q.id]<3);
+
+/* ---------- state ---------- */
+let round=null, cur=null;
+
+/* ---------- HOME ---------- */
+function soundBtn(){return `<button class="icon" id="snd" aria-label="Sound on or off">${mem.sound?'🔊':'🔇'}</button>`;}
+function bindSound(){
+  const b=document.getElementById('snd');
+  if(b)b.onclick=()=>{mem.sound=!mem.sound;save();b.textContent=mem.sound?'🔊':'🔇';if(mem.sound)sfx.tap();};
+}
+function home(){
+  round=null;cur=null;fx.innerHTML='';
+  const mist=mistakeList();
+  app.innerHTML=`
+  <div class="topbar"><div class="name">🚀 ${NAME}'s Star Race</div>${soundBtn()}</div>
+  <section class="hero">
+    <div class="carbig">${CAR}</div>
+    <h1>${NAME}'s <span>Star Race</span></h1>
+    <p>Grade 3 Geometry Quiz Practice</p>
+    <div class="total">⭐ <b>${totalStars()}</b> / ${Q.length*3}</div>
+  </section>
+  <div class="homebtns">
+    <button class="btn" id="playAll">🚀 Play All Missions</button>
+    <button class="btn blue" id="prac" ${mist.length?'':'disabled'}>🔁 Practice My Mistakes (${mist.length})</button>
+  </div>
+  <h2 class="sec">Pick a mission</h2>
+  <div class="missions">
+    ${TOPICS.map(t=>{const n=topicQs(t.id).length,s=topicStars(t.id);
+      return `<button class="mission ${s===n*3?'done':''}" data-t="${t.id}"><span class="em">${t.em}</span><span><b>${t.name}</b><small>⭐ ${s} / ${n*3} ${s===n*3?'· 🏆 Perfect!':''}</small></span></button>`;}).join('')}
+  </div>
+  <div class="rules"><b>How to win stars</b><br>
+    ⭐⭐⭐ Right answer in your first 2 tries<br>
+    💡 Stuck? Use the hint and get ⭐<br>
+    📚 Still wrong? We show the answer (0 stars) and you can practice it later</div>
+  <p class="small"><button class="link" id="reset">Reset all progress</button></p>`;
+  bindSound();
+  document.getElementById('playAll').onclick=()=>{sfx.tap();startRound(Q,'Play All Missions');};
+  document.getElementById('prac').onclick=()=>{sfx.tap();startRound(shuffle(mistakeList()),'Practice My Mistakes');};
+  app.querySelectorAll('.mission').forEach(b=>b.onclick=()=>{sfx.tap();const t=TOPICS.find(x=>x.id===+b.dataset.t);startRound(topicQs(t.id),t.name);});
+  document.getElementById('reset').onclick=()=>{if(confirm('Erase all stars and start fresh?')){mem.stars={};save();home();}};
+}
+
+/* ---------- QUIZ ---------- */
+function startRound(qs,title){
+  if(!qs.length){home();return;}
+  ac();round={qs,title,i:0,got:0,res:[]};showQ();
+}
+function showQ(){
+  const q=round.qs[round.i];
+  cur={q,tries:0,hint:false,done:false,locked:false,
+    order:shuffle(q.opts.map((o,k)=>({o,ok:k===0})))};
+  const hasSvg=cur.order.some(x=>typeof x.o==='object');
+  const long=!hasSvg&&cur.order.some(x=>x.o.length>24);
+  const topic=TOPICS.find(t=>t.id===q.topic);
+  app.innerHTML=`
+  <div class="topbar"><button class="icon" id="back" aria-label="Home">🏠</button><div class="name">${NAME}'s Star Race</div>
+    <div style="display:flex;gap:8px;align-items:center"><div class="score">⭐ <span id="rs">${round.got}</span></div>${soundBtn()}</div></div>
+  <div class="track"><div class="road"></div><div class="car" id="car" style="left:calc((100% - 84px) * ${round.i/round.qs.length})">${CAR}</div><div class="flag">🏁</div></div>
+  <main class="card">
+    <div class="meta"><span>${topic.em} ${topic.name}</span><span>Question ${round.i+1} of ${round.qs.length}</span><span class="worth" id="worth">Worth ${stars(3)}</span></div>
+    <h2 class="q">${q.q}</h2>
+    ${q.fig?`<div class="fig">${q.fig}</div>`:''}
+    <div class="opts ${long?'long':''}" id="opts">
+      ${cur.order.map((x,k)=>typeof x.o==='object'
+        ?`<button class="opt svgopt" data-i="${k}" aria-label="${x.o.label}">${x.o.svg}</button>`
+        :`<button class="opt" data-i="${k}">${x.o}</button>`).join('')}
+    </div>
+    <div class="msg info" id="msg">Pick your answer, ${NAME}! 🧠</div>
+    <div class="hintbox" id="hintbox">💡 <b>Hint:</b> ${q.hint}</div>
+    <div class="actions">
+      <button class="btn gold pulsebtn" id="hintBtn">💡 Use the hint (get ⭐)</button>
+      <button class="btn green" id="nextBtn">${round.i+1<round.qs.length?'Next ➜':'See my stars 🏁'}</button>
+    </div>
+  </main>`;
+  bindSound();
+  document.getElementById('back').onclick=()=>{if(confirm('Go back home? This round will stop.'))home();};
+  document.getElementById('hintBtn').onclick=useHint;
+  document.getElementById('nextBtn').onclick=next;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+}
+const $=id=>document.getElementById(id);
+function say(t,cls){const m=$('msg');m.textContent=t;m.className='msg '+cls;}
+function answer(k){
+  if(cur.done||cur.locked)return;
+  const btn=app.querySelector(`.opt[data-i="${k}"]`);
+  if(cur.order[k].ok){
+    finish(cur.hint?1:3,btn);
+  }else{
+    cur.tries++;btn.classList.add('wrong');btn.disabled=true;sfx.wrong();vibrate(120);
+    if(cur.hint){
+      finish(0,null);
+    }else if(cur.tries>=2){
+      cur.locked=true;
+      app.querySelectorAll('.opt').forEach(b=>b.classList.add('locked'));
+      say('Tricky one! Tap the hint to get help. 💡','info');
+      $('hintBtn').classList.add('show');
+    }else{
+      say('Not quite. Try again! You can do it! 💪','bad');
+    }
+  }
+}
+function useHint(){
+  if(cur.hint||cur.done)return;
+  cur.hint=true;cur.locked=false;sfx.hint();
+  $('hintbox').classList.add('show');
+  $('hintBtn').classList.remove('show');
+  $('worth').textContent='Worth '+stars(1);
+  app.querySelectorAll('.opt').forEach(b=>b.classList.remove('locked'));
+  say('One more try with the hint! You can still win ⭐','info');
+}
+function finish(n,btn){
+  cur.done=true;
+  app.querySelectorAll('.opt').forEach(b=>{b.classList.add('locked');});
+  $('hintBtn').classList.remove('show');
+  const correctBtn=app.querySelector(`.opt[data-i="${cur.order.findIndex(x=>x.ok)}"]`);
+  correctBtn.classList.remove('locked','wrong');correctBtn.disabled=false;
+  round.got+=n;round.res.push({id:cur.q.id,n});
+  mem.stars[cur.q.id]=n;save();
+  $('rs').textContent=round.got;
+  const car=$('car');
+  car.style.left=`calc((100% - 84px) * ${(round.i+1)/round.qs.length})`;
+  if(n>0){
+    correctBtn.classList.add('right');car.classList.add('zoom');burst(n);
+    if(n===3){sfx.win3();confetti(36);vibrate([60,40,60]);say(pick(['Awesome, '+NAME+'! 🎉','Super job, '+NAME+'! 🌟','You nailed it! 🚀','Great thinking, '+NAME+'! 🧠','Zoom zoom! Correct! 🏎️'])+'  +'+stars(3),'good');}
+    else{sfx.win1();confetti(14);say('Good job using the hint! +⭐','good');}
+  }else{
+    correctBtn.classList.add('reveal');sfx.reveal();
+    say('That is okay! The right answer is shining. Remember it for next time! 📚','info');
+  }
+  $('nextBtn').classList.add('show');
+}
+function next(){
+  sfx.tap();round.i++;
+  if(round.i>=round.qs.length)results();else showQ();
+}
+
+/* ---------- RESULTS ---------- */
+function results(){
+  const max=round.qs.length*3,pct=round.got/max;
+  const stack=Math.round(pct*5);
+  const head=pct>=.9?'Super Star Racer! 🏆':pct>=.6?'Awesome driving! 🌟':'Great practice! 🚀';
+  const note=pct>=.9?`Wow ${NAME}, you are ready for the quiz!`:pct>=.6?`Nice work, ${NAME}! A little more practice and you will be a champion.`:`Every try makes you faster, ${NAME}. Let's practice the tricky ones!`;
+  const mist=mistakeList();
+  fx.innerHTML='';
+  if(pct>=.6){sfx.fanfare();confetti(90);}else sfx.win1();
+  app.innerHTML=`
+  <div class="topbar"><div class="name">🚀 ${NAME}'s Star Race</div>${soundBtn()}</div>
+  <section class="results">
+    <div class="carbig">${CAR}</div>
+    <h1>${head}</h1>
+    <div class="bigstars">${[0,1,2,3,4].map(i=>`<span class="${i<stack?'':'off'}">⭐</span>`).join('')}</div>
+    <div class="num">${round.got} / ${max} stars</div>
+    <p style="font-size:19px;color:#c9d0ff">${note}</p>
+    <div class="homebtns">
+      <button class="btn blue" id="again">🔄 Play again</button>
+      <button class="btn gold" id="prac" ${mist.length?'':'disabled'}>🔁 Practice My Mistakes (${mist.length})</button>
+      <button class="btn green" id="home">🏠 Home</button>
+    </div>
+  </section>`;
+  bindSound();
+  const rd=round;
+  $('again').onclick=()=>{sfx.tap();startRound(rd.title==='Practice My Mistakes'?shuffle(rd.qs):rd.qs,rd.title);};
+  $('prac').onclick=()=>{sfx.tap();startRound(shuffle(mistakeList()),'Practice My Mistakes');};
+  $('home').onclick=()=>{sfx.tap();home();};
+}
+
+twinkles();
+home();
+})();
+</script>
+</body>
+</html>
